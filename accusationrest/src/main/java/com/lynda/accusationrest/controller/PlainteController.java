@@ -8,12 +8,12 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.lynda.accusationrest.entities.Plainte;
-
 import com.lynda.accusationrest.entities.repository.PlainteRepository;
 
 @RestController
@@ -44,5 +44,24 @@ public class PlainteController {
 		Optional<Plainte> optUser = plainteRepository.findById(id);//nous permet de rechercher par id
 		if(optUser.isEmpty()) return new ResponseEntity<>("Cette plainte avec ce id: "+id+" n'existe pas", HttpStatus.NOT_FOUND);
 		return ResponseEntity.ok(optUser.get());
+	}
+	
+	//Ajouté par Rufin
+	@PutMapping("/{id}")
+	public ResponseEntity<?> updatePlainte(@PathVariable Integer id, @RequestBody Plainte plainteDetails){
+		Optional<Plainte> optPlainte = plainteRepository.findById(id);
+		if(optPlainte.isEmpty()) {
+			return new ResponseEntity<>("Cette plainte avec ce id: "+id+" n'existe pas", HttpStatus.NOT_FOUND);
+		}
+		Plainte plainteToUpdate = optPlainte.get();
+		if(plainteDetails.getDateplainte() != null) {
+			plainteToUpdate.setDateplainte(plainteDetails.getDateplainte());
+		}
+		if(plainteDetails.getIdu() != null) {
+			plainteToUpdate.setIdu(plainteDetails.getIdu());
+		}
+		Plainte updatedPlainte = plainteRepository.save(plainteToUpdate);
+		
+		return ResponseEntity.ok(updatedPlainte);
 	}
 }
